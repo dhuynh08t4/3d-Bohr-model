@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { HandState, InteractionMode, ModelSettings, ChemicalElement } from '../types';
+import { HandState, InteractionMode, ModelSettings, ChemicalElement, AtomViewMode } from '../types';
 import { CHEMICAL_ELEMENTS } from '../data/elements';
 import { 
   Camera, 
@@ -11,7 +11,9 @@ import {
   Hand,
   Settings2,
   AlertCircle,
-  Atom
+  Atom,
+  Orbit,
+  CircleDot
 } from 'lucide-react';
 
 interface UIOverlayProps {
@@ -31,6 +33,8 @@ interface UIOverlayProps {
   onEnvChange: (preset: string) => void;
   selectedElement: ChemicalElement | null;
   onElementSelect: (element: ChemicalElement | null) => void;
+  viewMode: AtomViewMode;
+  onViewModeChange: (mode: AtomViewMode) => void;
 }
 
 export const UIOverlay: React.FC<UIOverlayProps> = ({
@@ -49,7 +53,9 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
   envPreset,
   onEnvChange,
   selectedElement,
-  onElementSelect
+  onElementSelect,
+  viewMode,
+  onViewModeChange
 }) => {
   const cursorRef = useRef<HTMLDivElement>(null);
 
@@ -205,13 +211,33 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
                 ))}
             </div>
             {selectedElement && (
-                <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-600 mt-2">
-                    <div className="flex justify-between items-baseline mb-1">
+                <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-600 mt-2 space-y-2">
+                    <div className="flex justify-between items-baseline">
                         <span className="text-lg font-bold text-white">{selectedElement.name}</span>
                         <span className="text-xs text-slate-400">Atomic #{selectedElement.atomicNumber}</span>
                     </div>
+                    
+                    {/* VIEW MODE TOGGLE */}
+                    <div className="flex bg-slate-900 rounded-lg p-1 border border-slate-700">
+                        <button 
+                            onClick={() => onViewModeChange(AtomViewMode.BOHR)}
+                            className={`flex-1 py-1 px-2 rounded flex items-center justify-center gap-1 text-[10px] transition-colors ${viewMode === AtomViewMode.BOHR ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                        >
+                            <Orbit size={12} /> Bohr
+                        </button>
+                         <button 
+                            onClick={() => onViewModeChange(AtomViewMode.ORBITAL)}
+                            className={`flex-1 py-1 px-2 rounded flex items-center justify-center gap-1 text-[10px] transition-colors ${viewMode === AtomViewMode.ORBITAL ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                        >
+                            <CircleDot size={12} /> Orbital
+                        </button>
+                    </div>
+
                     <div className="text-xs text-slate-400">
-                        Shells: {selectedElement.shells.join(' - ')}
+                       <div className="flex justify-between border-b border-slate-700 pb-1 mb-1">
+                           <span>Config:</span>
+                           <span className="font-mono text-emerald-400">{selectedElement.electronConfiguration}</span>
+                       </div>
                     </div>
                 </div>
             )}

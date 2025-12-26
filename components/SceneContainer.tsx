@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, ContactShadows, OrbitControls, useGLTF, Html, Center, Stars } from '@react-three/drei';
 import * as THREE from 'three';
-import { HandState, InteractionMode, ModelSettings, ChemicalElement } from '../types';
+import { HandState, InteractionMode, ModelSettings, ChemicalElement, AtomViewMode } from '../types';
 import { AtomModel } from './AtomModel';
 
 // Default model component (TorusKnot) if no custom model is loaded
@@ -52,6 +52,7 @@ interface ControlledModelProps {
   selectedElement: ChemicalElement | null;
   settings: ModelSettings;
   enableHandControl: boolean;
+  viewMode: AtomViewMode;
 }
 
 const ControlledModel: React.FC<ControlledModelProps> = ({ 
@@ -60,7 +61,8 @@ const ControlledModel: React.FC<ControlledModelProps> = ({
   modelUrl, 
   selectedElement,
   settings,
-  enableHandControl
+  enableHandControl,
+  viewMode
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   
@@ -131,9 +133,13 @@ const ControlledModel: React.FC<ControlledModelProps> = ({
          }
        }
     } else {
-        // Auto-rotation if idle (only if not an atom)
+        // Auto-rotation if idle (only if not an atom, atoms manage their own animation mostly)
+        // We still rotate the whole atom group slightly for better 3D effect
         if (!selectedElement) {
            targetRotation.current.y += delta * settings.rotationSpeed * 0.5;
+        } else {
+           // Slower rotation for atoms
+           targetRotation.current.y += delta * 0.1;
         }
     }
 
@@ -153,7 +159,7 @@ const ControlledModel: React.FC<ControlledModelProps> = ({
   // Determine what to render
   const renderContent = () => {
     if (selectedElement) {
-        return <AtomModel element={selectedElement} />;
+        return <AtomModel element={selectedElement} viewMode={viewMode} />;
     }
     if (modelUrl) {
         return (
@@ -191,6 +197,7 @@ interface SceneContainerProps {
   envPreset: string;
   enableHandControl: boolean;
   interactionMode: InteractionMode;
+  viewMode: AtomViewMode;
 }
 
 export const SceneContainer: React.FC<SceneContainerProps> = ({
@@ -200,7 +207,8 @@ export const SceneContainer: React.FC<SceneContainerProps> = ({
   settings,
   envPreset,
   enableHandControl,
-  interactionMode
+  interactionMode,
+  viewMode
 }) => {
   return (
     <Canvas shadows camera={{ position: [0, 0, 6], fov: 50 }}>
@@ -219,6 +227,7 @@ export const SceneContainer: React.FC<SceneContainerProps> = ({
         selectedElement={selectedElement}
         settings={settings}
         enableHandControl={enableHandControl}
+        viewMode={viewMode}
       />
 
       <ContactShadows position={[0, -2, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />

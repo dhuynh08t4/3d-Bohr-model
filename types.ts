@@ -24,6 +24,11 @@ export enum InteractionMode {
   MOVE = 'MOVE'
 }
 
+export enum AtomViewMode {
+  BOHR = 'BOHR', // Classical planetary model
+  ORBITAL = 'ORBITAL' // Quantum mechanical cloud model
+}
+
 export interface ModelSettings {
   color: string;
   metalness: number;
@@ -42,6 +47,7 @@ export interface ChemicalElement {
   atomicNumber: number;
   symbol: string;
   name: string;
-  shells: number[]; // e.g., Carbon [2, 4]
+  shells: number[]; 
+  electronConfiguration: string; // e.g., "[He] 2s2 2p4"
   color: string;
 }

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useHandTracking } from './hooks/useHandTracking';
 import { SceneContainer } from './components/SceneContainer';
 import { UIOverlay } from './components/UIOverlay';
-import { InteractionMode, ModelSettings, ChemicalElement } from './types';
+import { InteractionMode, ModelSettings, ChemicalElement, AtomViewMode } from './types';
 
 const App: React.FC = () => {
   // Video ref for MediaPipe (hidden)
@@ -18,6 +18,9 @@ const App: React.FC = () => {
   const [interactionMode, setInteractionMode] = useState<InteractionMode>(InteractionMode.ROTATE);
   const [envPreset, setEnvPreset] = useState<string>('city');
   const [selectedElement, setSelectedElement] = useState<ChemicalElement | null>(null);
+  
+  // New state for Atom View Mode
+  const [viewMode, setViewMode] = useState<AtomViewMode>(AtomViewMode.BOHR);
   
   const [settings, setSettings] = useState<ModelSettings>({
     color: '#6366f1', // Indigo-500
@@ -78,6 +81,7 @@ const App: React.FC = () => {
         envPreset={envPreset}
         enableHandControl={enableHandControl}
         interactionMode={interactionMode}
+        viewMode={viewMode}
       />
 
       {/* UI Overlay */}
@@ -98,6 +102,8 @@ const App: React.FC = () => {
         onEnvChange={setEnvPreset}
         selectedElement={selectedElement}
         onElementSelect={handleElementSelect}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
     </div>
   );
